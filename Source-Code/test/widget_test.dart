@@ -6,7 +6,8 @@ import 'package:trevia/state/settings_controller.dart';
 import 'package:trevia/state/trip_controller.dart';
 
 void main() {
-  testWidgets('Onboarding explains TREVIA and opens app shell on Skip', (
+  testWidgets(
+      'Onboarding explains TREVIA and opens 5-tab navigation shell on Skip', (
     WidgetTester tester,
   ) async {
     final storage = InMemoryStorageService();
@@ -31,8 +32,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Trips'), findsOneWidget);
-    expect(find.text('Budget'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Trees'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Community'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }

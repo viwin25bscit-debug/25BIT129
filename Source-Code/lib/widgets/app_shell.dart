@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/budget_screen.dart';
+import '../screens/community_screen.dart';
+import '../screens/events_screen.dart';
 import '../screens/home_screen.dart';
-import '../screens/settings_screen.dart';
-import '../screens/trips_screen.dart';
+import '../screens/profile_screen.dart';
+import '../screens/trees_screen.dart';
 import '../state/settings_controller.dart';
 import '../state/trip_controller.dart';
 
-/// Root 4-tab Material 3 navigation shell for Trevia.
+/// Root 5-tab Material 3 navigation shell: Home, Trees, Events, Community, Profile.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -31,18 +32,12 @@ class _AppShellState extends State<AppShell> {
       HomeScreen(
         tripController: widget.tripController,
         settingsController: widget.settingsController,
-        onNavigateToTrips: () => setState(() => _selectedIndex = 1),
+        onNavigateToTrips: () => setState(() => _selectedIndex = 2),
       ),
-      TripsScreen(
-        tripController: widget.tripController,
-        settingsController: widget.settingsController,
-      ),
-      BudgetScreen(
-        tripController: widget.tripController,
-        settingsController: widget.settingsController,
-      ),
-      SettingsScreen(
-        tripController: widget.tripController,
+      const TreesScreen(),
+      const EventsScreen(),
+      const CommunityScreen(),
+      ProfileScreen(
         settingsController: widget.settingsController,
       ),
     ];
@@ -64,19 +59,24 @@ class _AppShellState extends State<AppShell> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.luggage_outlined),
-            selectedIcon: Icon(Icons.luggage),
-            label: 'Trips',
+            icon: Icon(Icons.park_outlined),
+            selectedIcon: Icon(Icons.park),
+            label: 'Trees',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Budget',
+            icon: Icon(Icons.event_outlined),
+            selectedIcon: Icon(Icons.event),
+            label: 'Events',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Community',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),
