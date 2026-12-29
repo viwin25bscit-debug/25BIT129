@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trevia/main.dart';
 import 'package:trevia/services/storage_service.dart';
 import 'package:trevia/state/favourites_controller.dart';
+import 'package:trevia/state/plantation_records_controller.dart';
 import 'package:trevia/state/planting_list_controller.dart';
 import 'package:trevia/state/settings_controller.dart';
 import 'package:trevia/state/trip_controller.dart';
@@ -17,12 +18,14 @@ void main() {
     final tripController = TripController(storage);
     final favouritesController = FavouritesController(storage);
     final plantingListController = PlantingListController(storage);
+    final plantationRecordsController = PlantationRecordsController(storage);
 
     await Future.wait([
       settingsController.load(),
       tripController.load(),
       favouritesController.load(),
       plantingListController.load(),
+      plantationRecordsController.load(),
     ]);
 
     await tester.pumpWidget(
@@ -31,6 +34,7 @@ void main() {
         settingsController: settingsController,
         favouritesController: favouritesController,
         plantingListController: plantingListController,
+        plantationRecordsController: plantationRecordsController,
         showSplash: false,
       ),
     );

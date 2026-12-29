@@ -2,23 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../state/favourites_controller.dart';
+import '../state/plantation_records_controller.dart';
 import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../widgets/stat_tile.dart';
 import 'favourites_planting_screen.dart';
+import 'plantation_records_screen.dart';
 
-/// Member profile screen with eco-stats, saved trees shortcut, theme selector, and onboarding replay.
+/// Member profile screen with eco-stats, saved trees, plantation records, theme selector, and onboarding replay.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     required this.settingsController,
     required this.favouritesController,
     required this.plantingListController,
+    required this.plantationRecordsController,
   });
 
   final SettingsController settingsController;
   final FavouritesController favouritesController;
   final PlantingListController plantingListController;
+  final PlantationRecordsController plantationRecordsController;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,7 @@ class ProfileScreen extends StatelessWidget {
           settingsController,
           favouritesController,
           plantingListController,
+          plantationRecordsController,
         ]),
         builder: (context, _) {
           return ListView(
@@ -141,6 +146,24 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.edit_note_rounded),
+                      title: const Text('Plantation Records'),
+                      subtitle: Text(
+                        '${plantationRecordsController.recordCount} logs • ${plantationRecordsController.totalTreesLogged} trees recorded',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PlantationRecordsScreen(
+                              recordsController: plantationRecordsController,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.yard_outlined),
                       title: const Text('Favourites & Planting List'),
