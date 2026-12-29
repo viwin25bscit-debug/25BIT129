@@ -7,7 +7,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/stat_tile.dart';
 import '../widgets/trip_card.dart';
 
-/// Home dashboard screen — starter layout ready for M2 expansion.
+/// Home dashboard screen featuring TREVIA's Forest & Leaf Green hero banner.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -22,8 +22,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Trevia')),
+      appBar: AppBar(title: const Text('TREVIA')),
       body: ListenableBuilder(
         listenable: Listenable.merge([tripController, settingsController]),
         builder: (context, _) {
@@ -33,6 +35,60 @@ class HomeScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(AppTheme.screenPadding),
             children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.heroGradient,
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withAlpha(42),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.eco_outlined,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Plan smarter, travel lighter',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: Colors.white.withAlpha(235),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      nextTrip != null
+                          ? nextTrip.title
+                          : 'Your next journey starts here',
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      nextTrip != null
+                          ? nextTrip.destination
+                          : 'Organize itineraries, packing lists, and budgets offline.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withAlpha(220),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppTheme.sectionSpacing),
               Row(
                 children: [
                   Expanded(
@@ -55,10 +111,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: AppTheme.sectionSpacing),
               Text(
                 'Next Trip',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
               if (nextTrip != null)
