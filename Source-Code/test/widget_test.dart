@@ -36,6 +36,7 @@ void main() {
 
     await tester.pumpWidget(
       TreviaApp(
+        storage: storage,
         tripController: tripController,
         settingsController: settingsController,
         favouritesController: favouritesController,

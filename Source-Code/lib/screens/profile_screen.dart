@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/plantation_record.dart';
+import '../services/storage_service.dart';
+import '../state/community_feed_controller.dart';
 import '../state/events_controller.dart';
 import '../state/favourites_controller.dart';
 import '../state/plantation_records_controller.dart';
 import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../widgets/stat_tile.dart';
+import 'export_backup_screen.dart';
 import 'favourites_planting_screen.dart';
 import 'growth_tracking_screen.dart';
 import 'plantation_records_screen.dart';
@@ -18,18 +21,22 @@ import 'statistics_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
+    required this.storage,
     required this.settingsController,
     required this.favouritesController,
     required this.plantingListController,
     required this.plantationRecordsController,
     required this.eventsController,
+    required this.feedController,
   });
 
+  final StorageService storage;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
   final PlantingListController plantingListController;
   final PlantationRecordsController plantationRecordsController;
   final EventsController eventsController;
+  final CommunityFeedController feedController;
 
   void _openEditProfile(BuildContext context) {
     showModalBottomSheet<void>(
@@ -353,6 +360,30 @@ class ProfileScreen extends StatelessWidget {
                             builder: (_) => FavouritesPlantingScreen(
                               favouritesController: favouritesController,
                               plantingListController: plantingListController,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.backup_outlined),
+                      title: const Text('Export & Backup'),
+                      subtitle: const Text(
+                        'CSV/PDF reports & safe local backup',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ExportBackupScreen(
+                              storage: storage,
+                              settingsController: settingsController,
+                              favouritesController: favouritesController,
+                              plantingListController: plantingListController,
+                              recordsController: plantationRecordsController,
+                              eventsController: eventsController,
+                              feedController: feedController,
                             ),
                           ),
                         );

@@ -5,6 +5,7 @@ import '../screens/events_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/trees_screen.dart';
+import '../services/storage_service.dart';
 import '../state/community_feed_controller.dart';
 import '../state/events_controller.dart';
 import '../state/favourites_controller.dart';
@@ -17,6 +18,7 @@ import '../state/trip_controller.dart';
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
+    required this.storage,
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
@@ -26,6 +28,7 @@ class AppShell extends StatefulWidget {
     required this.feedController,
   });
 
+  final StorageService storage;
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
@@ -60,11 +63,13 @@ class _AppShellState extends State<AppShell> {
         feedController: widget.feedController,
       ),
       ProfileScreen(
+        storage: widget.storage,
         settingsController: widget.settingsController,
         favouritesController: widget.favouritesController,
         plantingListController: widget.plantingListController,
         plantationRecordsController: widget.plantationRecordsController,
         eventsController: widget.eventsController,
+        feedController: widget.feedController,
       ),
     ];
 

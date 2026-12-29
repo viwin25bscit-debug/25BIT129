@@ -37,6 +37,7 @@ Future<void> main() async {
 
   runApp(
     TreviaApp(
+      storage: storage,
       tripController: tripController,
       settingsController: settingsController,
       favouritesController: favouritesController,
@@ -51,6 +52,7 @@ Future<void> main() async {
 class TreviaApp extends StatelessWidget {
   const TreviaApp({
     super.key,
+    required this.storage,
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
@@ -61,6 +63,7 @@ class TreviaApp extends StatelessWidget {
     this.showSplash = true,
   });
 
+  final StorageService storage;
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
@@ -82,6 +85,7 @@ class TreviaApp extends StatelessWidget {
           darkTheme: AppTheme.dark,
           themeMode: settingsController.themeMode,
           home: _AppEntryGate(
+            storage: storage,
             tripController: tripController,
             settingsController: settingsController,
             favouritesController: favouritesController,
@@ -99,6 +103,7 @@ class TreviaApp extends StatelessWidget {
 
 class _AppEntryGate extends StatefulWidget {
   const _AppEntryGate({
+    required this.storage,
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
@@ -109,6 +114,7 @@ class _AppEntryGate extends StatefulWidget {
     required this.showSplash,
   });
 
+  final StorageService storage;
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
@@ -144,6 +150,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     }
 
     return AppShell(
+      storage: widget.storage,
       tripController: widget.tripController,
       settingsController: widget.settingsController,
       favouritesController: widget.favouritesController,
