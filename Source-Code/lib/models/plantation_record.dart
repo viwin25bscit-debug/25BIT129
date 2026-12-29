@@ -1,20 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
 enum GrowthStage {
-  seedling('Seedling', Icons.grain_rounded),
-  sapling('Sapling', Icons.eco_outlined),
-  established('Established', Icons.park_outlined),
-  thriving('Thriving', Icons.park_rounded);
+  planned('Planned', Icons.schedule_rounded),
+  newlyPlanted('Newly Planted', Icons.eco_outlined),
+  growing('Growing', Icons.trending_up_rounded),
+  healthy('Healthy', Icons.park_rounded),
+  needsAttention('Needs Attention', Icons.warning_amber_rounded);
 
   const GrowthStage(this.label, this.icon);
   final String label;
   final IconData icon;
 
   static GrowthStage fromName(String? name) {
-    return GrowthStage.values.firstWhere(
-      (value) => value.name == name,
-      orElse: () => GrowthStage.sapling,
-    );
+    switch (name) {
+      case 'planned':
+        return GrowthStage.planned;
+      case 'newlyPlanted':
+      case 'seedling':
+        return GrowthStage.newlyPlanted;
+      case 'growing':
+      case 'sapling':
+        return GrowthStage.growing;
+      case 'healthy':
+      case 'established':
+      case 'thriving':
+        return GrowthStage.healthy;
+      case 'needsAttention':
+        return GrowthStage.needsAttention;
+      default:
+        return GrowthStage.newlyPlanted;
+    }
   }
 }
 
@@ -26,7 +41,7 @@ class PlantationRecord {
     required this.quantity,
     required this.plantedDate,
     required this.location,
-    this.growthStage = GrowthStage.sapling,
+    this.growthStage = GrowthStage.newlyPlanted,
     this.heightCm = 0,
     this.notes = '',
   });

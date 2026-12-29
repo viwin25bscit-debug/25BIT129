@@ -469,7 +469,7 @@ class _PlantationFormSheetState extends State<_PlantationFormSheet> {
     );
     _notesController = TextEditingController(text: existing?.notes ?? '');
     _selectedDate = existing?.plantedDate ?? DateTime.now();
-    _growthStage = existing?.growthStage ?? GrowthStage.sapling;
+    _growthStage = existing?.growthStage ?? GrowthStage.newlyPlanted;
   }
 
   @override

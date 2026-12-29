@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import '../models/plantation_record.dart';
 import '../state/favourites_controller.dart';
 import '../state/plantation_records_controller.dart';
 import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../widgets/stat_tile.dart';
 import 'favourites_planting_screen.dart';
+import 'growth_tracking_screen.dart';
 import 'plantation_records_screen.dart';
 
 /// Member profile screen with eco-stats, saved trees, plantation records, theme selector, and onboarding replay.
@@ -146,6 +148,25 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.trending_up_rounded),
+                      title: const Text('Growth Tracking'),
+                      subtitle: Text(
+                        '${plantationRecordsController.treesByStage(GrowthStage.healthy)} healthy • '
+                        '${plantationRecordsController.treesByStage(GrowthStage.needsAttention)} need attention',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => GrowthTrackingScreen(
+                              recordsController: plantationRecordsController,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.edit_note_rounded),
                       title: const Text('Plantation Records'),

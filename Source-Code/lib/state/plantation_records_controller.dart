@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../models/plantation_record.dart';
 import '../services/storage_service.dart';
 
-/// Offline-first controller persisting plantation records via StorageService.
+/// Offline-first controller persisting plantation records and growth statuses via StorageService.
 class PlantationRecordsController extends ChangeNotifier {
   PlantationRecordsController(this._storage);
 
@@ -21,6 +21,13 @@ class PlantationRecordsController extends ChangeNotifier {
   int get totalTreesLogged =>
       _records.fold<int>(0, (sum, record) => sum + record.quantity);
 
+  int countByStage(GrowthStage stage) =>
+      _records.where((record) => record.growthStage == stage).length;
+
+  int treesByStage(GrowthStage stage) => _records
+      .where((record) => record.growthStage == stage)
+      .fold<int>(0, (sum, record) => sum + record.quantity);
+
   Future<void> load() async {
     final raw = await _storage.readString(storageKey);
     if (raw == null || raw.isEmpty) {
@@ -32,7 +39,7 @@ class PlantationRecordsController extends ChangeNotifier {
           quantity: 12,
           plantedDate: today.subtract(const Duration(days: 10)),
           location: 'Greenbelt Park, Zone A',
-          growthStage: GrowthStage.sapling,
+          growthStage: GrowthStage.newlyPlanted,
           heightCm: 48,
           notes: 'Mulched with dry leaves; healthy new shoots.',
         ),
@@ -42,9 +49,19 @@ class PlantationRecordsController extends ChangeNotifier {
           quantity: 6,
           plantedDate: today.subtract(const Duration(days: 28)),
           location: 'East Courtyard Lawn',
-          growthStage: GrowthStage.established,
+          growthStage: GrowthStage.healthy,
           heightCm: 92,
           notes: 'Watered weekly; strong stem development.',
+        ),
+        PlantationRecord(
+          id: 'rec-seed-3',
+          speciesName: 'Gulmohar',
+          quantity: 4,
+          plantedDate: today.subtract(const Duration(days: 19)),
+          location: 'West Walkway',
+          growthStage: GrowthStage.needsAttention,
+          heightCm: 36,
+          notes: 'Leaves slightly dry; schedule extra watering this week.',
         ),
       ];
       await _persist();
@@ -71,6 +88,18 @@ class PlantationRecordsController extends ChangeNotifier {
       for (final record in _records)
         if (record.id == updated.id) updated else record,
     ]..sort((a, b) => b.plantedDate.compareTo(a.plantedDate));
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> updateGrowthStage(String recordId, GrowthStage stage) async {
+    _records = [
+      for (final record in _records)
+        if (record.id == recordId)
+          record.copyWith(growthStage: stage)
+        else
+          record,
+    ];
     await _persist();
     notifyListeners();
   }
