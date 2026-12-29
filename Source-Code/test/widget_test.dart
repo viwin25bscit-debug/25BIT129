@@ -48,7 +48,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Plan every trip offline'), findsOneWidget);
+    expect(find.text('Track every planting drive'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
 
     await tester.tap(find.text('Skip'));

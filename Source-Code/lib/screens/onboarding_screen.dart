@@ -21,22 +21,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const List<_OnboardingPageData> _pages = [
     _OnboardingPageData(
-      icon: Icons.explore_outlined,
-      title: 'Plan every trip offline',
+      icon: Icons.park_outlined,
+      title: 'Track every planting drive',
       description:
-          'Keep your destinations, travel dates, and day-by-day itineraries organized in one place — no account or internet required.',
+          'Log tree species, sapling quantities, dates, and locations offline — no account or internet required.',
     ),
     _OnboardingPageData(
       icon: Icons.checklist_rounded,
-      title: 'Pack with confidence',
+      title: 'Monitor tree growth',
       description:
-          'Sort essentials, clothing, and electronics into categorized checklists so nothing gets left behind before departure.',
+          'Follow every sapling from planned and newly planted to growing, healthy, or needing attention.',
     ),
     _OnboardingPageData(
-      icon: Icons.account_balance_wallet_outlined,
-      title: 'Stay on budget',
+      icon: Icons.groups_outlined,
+      title: 'Grow your community',
       description:
-          'Log trip expenses by category, see what you have left, and switch smoothly between Forest light and dark themes.',
+          'Join local planting events, share field updates, view live charts, and switch smoothly between light and dark themes.',
     ),
   ];
 

@@ -16,37 +16,101 @@ import 'widgets/app_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final storage = await SharedPreferencesStorageService.create();
-  final settingsController = SettingsController(storage);
-  final tripController = TripController(storage);
-  final favouritesController = FavouritesController(storage);
-  final plantingListController = PlantingListController(storage);
-  final plantationRecordsController = PlantationRecordsController(storage);
-  final eventsController = EventsController(storage);
-  final feedController = CommunityFeedController(storage);
+  // Friendly fallback UI if a widget throws unexpectedly in production.
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              Icon(Icons.error_outline_rounded, size: 40),
+              SizedBox(height: 12),
+              Text(
+                'Something went wrong while rendering this view.',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  };
 
-  await Future.wait([
-    settingsController.load(),
-    tripController.load(),
-    favouritesController.load(),
-    plantingListController.load(),
-    plantationRecordsController.load(),
-    eventsController.load(),
-    feedController.load(),
-  ]);
+  try {
+    final storage = await SharedPreferencesStorageService.create();
+    final settingsController = SettingsController(storage);
+    final tripController = TripController(storage);
+    final favouritesController = FavouritesController(storage);
+    final plantingListController = PlantingListController(storage);
+    final plantationRecordsController = PlantationRecordsController(storage);
+    final eventsController = EventsController(storage);
+    final feedController = CommunityFeedController(storage);
 
-  runApp(
-    TreviaApp(
-      storage: storage,
-      tripController: tripController,
-      settingsController: settingsController,
-      favouritesController: favouritesController,
-      plantingListController: plantingListController,
-      plantationRecordsController: plantationRecordsController,
-      eventsController: eventsController,
-      feedController: feedController,
-    ),
-  );
+    await Future.wait([
+      settingsController.load(),
+      tripController.load(),
+      favouritesController.load(),
+      plantingListController.load(),
+      plantationRecordsController.load(),
+      eventsController.load(),
+      feedController.load(),
+    ]);
+
+    runApp(
+      TreviaApp(
+        storage: storage,
+        tripController: tripController,
+        settingsController: settingsController,
+        favouritesController: favouritesController,
+        plantingListController: plantingListController,
+        plantationRecordsController: plantationRecordsController,
+        eventsController: eventsController,
+        feedController: feedController,
+      ),
+    );
+  } catch (error) {
+    runApp(_StartupErrorApp(message: '$error'));
+  }
+}
+
+class _StartupErrorApp extends StatelessWidget {
+  const _StartupErrorApp({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'TREVIA',
+      theme: AppTheme.light,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 48,
+                  color: AppTheme.forestGreen,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Unable to load local TREVIA data',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Text(message, textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class TreviaApp extends StatelessWidget {

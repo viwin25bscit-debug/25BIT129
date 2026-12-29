@@ -13,6 +13,7 @@ import '../state/plantation_records_controller.dart';
 import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/trip_controller.dart';
+import 'responsive_content.dart';
 
 /// Root 5-tab Material 3 navigation shell: Home, Trees, Events, Community, Profile.
 class AppShell extends StatefulWidget {
@@ -74,11 +75,16 @@ class _AppShellState extends State<AppShell> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
+      body: ResponsiveContent(
+        maxWidth: 920,
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: pages,
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: Semantics(
+        label: 'Main navigation bar',
+        child: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
@@ -110,6 +116,7 @@ class _AppShellState extends State<AppShell> {
             label: 'Profile',
           ),
         ],
+        ),
       ),
     );
   }
