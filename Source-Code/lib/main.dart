@@ -4,6 +4,7 @@ import 'core/theme/app_theme.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/storage_service.dart';
+import 'state/community_feed_controller.dart';
 import 'state/events_controller.dart';
 import 'state/favourites_controller.dart';
 import 'state/plantation_records_controller.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   final plantingListController = PlantingListController(storage);
   final plantationRecordsController = PlantationRecordsController(storage);
   final eventsController = EventsController(storage);
+  final feedController = CommunityFeedController(storage);
 
   await Future.wait([
     settingsController.load(),
@@ -30,6 +32,7 @@ Future<void> main() async {
     plantingListController.load(),
     plantationRecordsController.load(),
     eventsController.load(),
+    feedController.load(),
   ]);
 
   runApp(
@@ -40,6 +43,7 @@ Future<void> main() async {
       plantingListController: plantingListController,
       plantationRecordsController: plantationRecordsController,
       eventsController: eventsController,
+      feedController: feedController,
     ),
   );
 }
@@ -53,6 +57,7 @@ class TreviaApp extends StatelessWidget {
     required this.plantingListController,
     required this.plantationRecordsController,
     required this.eventsController,
+    required this.feedController,
     this.showSplash = true,
   });
 
@@ -62,6 +67,7 @@ class TreviaApp extends StatelessWidget {
   final PlantingListController plantingListController;
   final PlantationRecordsController plantationRecordsController;
   final EventsController eventsController;
+  final CommunityFeedController feedController;
   final bool showSplash;
 
   @override
@@ -82,6 +88,7 @@ class TreviaApp extends StatelessWidget {
             plantingListController: plantingListController,
             plantationRecordsController: plantationRecordsController,
             eventsController: eventsController,
+            feedController: feedController,
             showSplash: showSplash,
           ),
         );
@@ -98,6 +105,7 @@ class _AppEntryGate extends StatefulWidget {
     required this.plantingListController,
     required this.plantationRecordsController,
     required this.eventsController,
+    required this.feedController,
     required this.showSplash,
   });
 
@@ -107,6 +115,7 @@ class _AppEntryGate extends StatefulWidget {
   final PlantingListController plantingListController;
   final PlantationRecordsController plantationRecordsController;
   final EventsController eventsController;
+  final CommunityFeedController feedController;
   final bool showSplash;
 
   @override
@@ -141,6 +150,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       plantingListController: widget.plantingListController,
       plantationRecordsController: widget.plantationRecordsController,
       eventsController: widget.eventsController,
+      feedController: widget.feedController,
     );
   }
 }
