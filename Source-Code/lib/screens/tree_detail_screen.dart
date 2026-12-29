@@ -3,17 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../models/tree_species.dart';
 import '../state/favourites_controller.dart';
+import '../state/planting_list_controller.dart';
 
-/// Detailed tree view showing visuals, information, benefits, planting steps, and favourites toggle.
+/// Detailed tree view showing visuals, information, benefits, planting steps, favourites, and planting quantity.
 class TreeDetailScreen extends StatelessWidget {
   const TreeDetailScreen({
     super.key,
     required this.tree,
     required this.favouritesController,
+    required this.plantingListController,
   });
 
   final TreeSpecies tree;
   final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
 
   void _toggleFavourite(BuildContext context) {
     final wasFavourite = favouritesController.isFavourite(tree.id);
@@ -33,6 +36,20 @@ class TreeDetailScreen extends StatelessWidget {
       );
   }
 
+  void _addToPlantingList(BuildContext context) {
+    plantingListController.addOrIncrement(tree.id);
+    final qty = plantingListController.quantityFor(tree.id);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${tree.commonName} added to planting list ($qty)'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -41,9 +58,13 @@ class TreeDetailScreen extends StatelessWidget {
         tree.colorIndex.abs() % AppTheme.tripPalette.length];
 
     return ListenableBuilder(
-      listenable: favouritesController,
+      listenable: Listenable.merge([
+        favouritesController,
+        plantingListController,
+      ]),
       builder: (context, _) {
         final isFav = favouritesController.isFavourite(tree.id);
+        final qty = plantingListController.quantityFor(tree.id);
 
         return Scaffold(
           body: CustomScrollView(
@@ -159,7 +180,6 @@ class TreeDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(AppTheme.screenPadding),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    // Care & Growth Quick Specs
                     Row(
                       children: [
                         Expanded(
@@ -199,10 +219,7 @@ class TreeDetailScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     const SizedBox(height: AppTheme.sectionSpacing),
-
-                    // About / Information
                     Text('About this Tree', style: textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Card(
@@ -217,7 +234,6 @@ class TreeDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     if (tree.benefits.isNotEmpty) ...[
                       const SizedBox(height: AppTheme.sectionSpacing),
                       Text('Key Benefits', style: textTheme.titleMedium),
@@ -253,7 +269,6 @@ class TreeDetailScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-
                     if (tree.plantingSteps.isNotEmpty) ...[
                       const SizedBox(height: AppTheme.sectionSpacing),
                       Text(
@@ -314,20 +329,69 @@ class TreeDetailScreen extends StatelessWidget {
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: isFav
-                  ? OutlinedButton.icon(
-                      onPressed: () => _toggleFavourite(context),
-                      icon: Icon(
-                        Icons.favorite_rounded,
-                        color: colorScheme.error,
+              child: Row(
+                children: [
+                  OutlinedButton(
+                    onPressed: () => _toggleFavourite(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      label: const Text('Saved to Favourites'),
-                    )
-                  : FilledButton.icon(
-                      onPressed: () => _toggleFavourite(context),
-                      icon: const Icon(Icons.favorite_border_rounded),
-                      label: const Text('Add to Favourites'),
                     ),
+                    child: Icon(
+                      isFav
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: isFav ? colorScheme.error : colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: qty > 0
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.buttonRadius,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Decrease quantity',
+                                  onPressed: () => plantingListController
+                                      .decrement(tree.id),
+                                  icon: const Icon(Icons.remove_rounded),
+                                ),
+                                Text(
+                                  '$qty in Planting List',
+                                  style: textTheme.labelLarge?.copyWith(
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Increase quantity',
+                                  onPressed: () => plantingListController
+                                      .addOrIncrement(tree.id),
+                                  icon: const Icon(Icons.add_rounded),
+                                ),
+                              ],
+                            ),
+                          )
+                        : FilledButton.icon(
+                            onPressed: () => _addToPlantingList(context),
+                            icon: const Icon(Icons.yard_outlined),
+                            label: const Text('Add to Planting List'),
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

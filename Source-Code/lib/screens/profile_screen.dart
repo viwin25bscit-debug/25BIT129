@@ -1,17 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import '../state/favourites_controller.dart';
+import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../widgets/stat_tile.dart';
+import 'favourites_planting_screen.dart';
 
-/// Member profile screen with eco-stats, theme selector, and onboarding replay.
+/// Member profile screen with eco-stats, saved trees shortcut, theme selector, and onboarding replay.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     required this.settingsController,
+    required this.favouritesController,
+    required this.plantingListController,
   });
 
   final SettingsController settingsController;
+  final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +28,11 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListenableBuilder(
-        listenable: settingsController,
+        listenable: Listenable.merge([
+          settingsController,
+          favouritesController,
+          plantingListController,
+        ]),
         builder: (context, _) {
           return ListView(
             padding: const EdgeInsets.all(AppTheme.screenPadding),
@@ -130,6 +141,25 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.yard_outlined),
+                      title: const Text('Favourites & Planting List'),
+                      subtitle: Text(
+                        '${favouritesController.count} saved • ${plantingListController.totalSaplings} saplings planned',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FavouritesPlantingScreen(
+                              favouritesController: favouritesController,
+                              plantingListController: plantingListController,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.auto_stories_outlined),
                       title: const Text('View Onboarding'),

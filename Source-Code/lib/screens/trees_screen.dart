@@ -4,8 +4,10 @@ import '../core/constants/tree_catalogue_data.dart';
 import '../core/theme/app_theme.dart';
 import '../models/tree_species.dart';
 import '../state/favourites_controller.dart';
+import '../state/planting_list_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/stat_tile.dart';
+import 'favourites_planting_screen.dart';
 import 'tree_detail_screen.dart';
 
 /// Searchable and filterable TREVIA tree catalogue with favourites and detail view.
@@ -13,9 +15,11 @@ class TreesScreen extends StatefulWidget {
   const TreesScreen({
     super.key,
     required this.favouritesController,
+    required this.plantingListController,
   });
 
   final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
 
   @override
   State<TreesScreen> createState() => _TreesScreenState();
@@ -84,6 +88,18 @@ class _TreesScreenState extends State<TreesScreen> {
         builder: (_) => TreeDetailScreen(
           tree: tree,
           favouritesController: widget.favouritesController,
+          plantingListController: widget.plantingListController,
+        ),
+      ),
+    );
+  }
+
+  void _openMyTrees(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FavouritesPlantingScreen(
+          favouritesController: widget.favouritesController,
+          plantingListController: widget.plantingListController,
         ),
       ),
     );
@@ -96,15 +112,28 @@ class _TreesScreenState extends State<TreesScreen> {
         .fold<int>(0, (sum, tree) => sum + tree.plantedCount);
 
     return ListenableBuilder(
-      listenable: widget.favouritesController,
+      listenable: Listenable.merge([
+        widget.favouritesController,
+        widget.plantingListController,
+      ]),
       builder: (context, _) {
         final filtered = _filteredSpecies;
         final favCount = widget.favouritesController.count;
+        final plannedCount = widget.plantingListController.totalSaplings;
 
         return Scaffold(
           appBar: AppBar(
             title: const Text('Tree Catalogue'),
             actions: [
+              IconButton(
+                tooltip: 'Favourites & Planting List ($plannedCount)',
+                onPressed: () => _openMyTrees(context),
+                icon: Badge(
+                  isLabelVisible: plannedCount > 0,
+                  label: Text('$plannedCount'),
+                  child: const Icon(Icons.yard_outlined),
+                ),
+              ),
               IconButton(
                 tooltip: _sortByPlantedDesc
                     ? 'Sorted by most planted'

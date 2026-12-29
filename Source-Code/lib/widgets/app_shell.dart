@@ -6,6 +6,7 @@ import '../screens/home_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/trees_screen.dart';
 import '../state/favourites_controller.dart';
+import '../state/planting_list_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/trip_controller.dart';
 
@@ -16,11 +17,13 @@ class AppShell extends StatefulWidget {
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
+    required this.plantingListController,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -39,11 +42,14 @@ class _AppShellState extends State<AppShell> {
       ),
       TreesScreen(
         favouritesController: widget.favouritesController,
+        plantingListController: widget.plantingListController,
       ),
       const EventsScreen(),
       const CommunityScreen(),
       ProfileScreen(
         settingsController: widget.settingsController,
+        favouritesController: widget.favouritesController,
+        plantingListController: widget.plantingListController,
       ),
     ];
 

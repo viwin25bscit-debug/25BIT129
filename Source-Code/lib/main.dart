@@ -5,6 +5,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/storage_service.dart';
 import 'state/favourites_controller.dart';
+import 'state/planting_list_controller.dart';
 import 'state/settings_controller.dart';
 import 'state/trip_controller.dart';
 import 'widgets/app_shell.dart';
@@ -16,11 +17,13 @@ Future<void> main() async {
   final settingsController = SettingsController(storage);
   final tripController = TripController(storage);
   final favouritesController = FavouritesController(storage);
+  final plantingListController = PlantingListController(storage);
 
   await Future.wait([
     settingsController.load(),
     tripController.load(),
     favouritesController.load(),
+    plantingListController.load(),
   ]);
 
   runApp(
@@ -28,6 +31,7 @@ Future<void> main() async {
       tripController: tripController,
       settingsController: settingsController,
       favouritesController: favouritesController,
+      plantingListController: plantingListController,
     ),
   );
 }
@@ -38,12 +42,14 @@ class TreviaApp extends StatelessWidget {
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
+    required this.plantingListController,
     this.showSplash = true,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
   final bool showSplash;
 
   @override
@@ -61,6 +67,7 @@ class TreviaApp extends StatelessWidget {
             tripController: tripController,
             settingsController: settingsController,
             favouritesController: favouritesController,
+            plantingListController: plantingListController,
             showSplash: showSplash,
           ),
         );
@@ -74,12 +81,14 @@ class _AppEntryGate extends StatefulWidget {
     required this.tripController,
     required this.settingsController,
     required this.favouritesController,
+    required this.plantingListController,
     required this.showSplash,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
   final FavouritesController favouritesController;
+  final PlantingListController plantingListController;
   final bool showSplash;
 
   @override
@@ -111,6 +120,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
       tripController: widget.tripController,
       settingsController: widget.settingsController,
       favouritesController: widget.favouritesController,
+      plantingListController: widget.plantingListController,
     );
   }
 }
