@@ -64,6 +64,7 @@ class _AppShellState extends State<AppShell> {
         favouritesController: widget.favouritesController,
         plantingListController: widget.plantingListController,
         plantationRecordsController: widget.plantationRecordsController,
+        eventsController: widget.eventsController,
       ),
     ];
 

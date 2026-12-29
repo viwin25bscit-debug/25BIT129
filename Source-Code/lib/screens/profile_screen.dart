@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/plantation_record.dart';
+import '../state/events_controller.dart';
 import '../state/favourites_controller.dart';
 import '../state/plantation_records_controller.dart';
 import '../state/planting_list_controller.dart';
@@ -10,8 +11,9 @@ import '../widgets/stat_tile.dart';
 import 'favourites_planting_screen.dart';
 import 'growth_tracking_screen.dart';
 import 'plantation_records_screen.dart';
+import 'statistics_screen.dart';
 
-/// Member profile screen with eco-stats, saved trees, plantation records, theme selector, and onboarding replay.
+/// Member profile screen with eco-stats, saved trees, plantation records, charts, theme selector, and onboarding replay.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
@@ -19,12 +21,14 @@ class ProfileScreen extends StatelessWidget {
     required this.favouritesController,
     required this.plantingListController,
     required this.plantationRecordsController,
+    required this.eventsController,
   });
 
   final SettingsController settingsController;
   final FavouritesController favouritesController;
   final PlantingListController plantingListController;
   final PlantationRecordsController plantationRecordsController;
+  final EventsController eventsController;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +152,26 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.bar_chart_rounded),
+                      title: const Text('Statistics & Charts'),
+                      subtitle: const Text(
+                        'Planting totals, tree health & monthly progress',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => StatisticsScreen(
+                              recordsController: plantationRecordsController,
+                              plantingListController: plantingListController,
+                              eventsController: eventsController,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.trending_up_rounded),
                       title: const Text('Growth Tracking'),
