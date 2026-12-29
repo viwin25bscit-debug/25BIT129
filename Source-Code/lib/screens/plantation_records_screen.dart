@@ -8,14 +8,63 @@ import '../state/plantation_records_controller.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/stat_tile.dart';
 
-/// Displays saved plantation records and opens a validated form to log new ones.
-class PlantationRecordsScreen extends StatelessWidget {
+/// Displays, searches, filters, edits, and deletes saved planting history records.
+class PlantationRecordsScreen extends StatefulWidget {
   const PlantationRecordsScreen({
     super.key,
     required this.recordsController,
   });
 
   final PlantationRecordsController recordsController;
+
+  @override
+  State<PlantationRecordsScreen> createState() =>
+      _PlantationRecordsScreenState();
+}
+
+class _PlantationRecordsScreenState extends State<PlantationRecordsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  GrowthStage? _selectedStage;
+  bool _sortByNewest = true;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedStage = null;
+      _sortByNewest = true;
+    });
+  }
+
+  List<PlantationRecord> _filterRecords(List<PlantationRecord> all) {
+    final query = _query.trim().toLowerCase();
+    final filtered = all.where((record) {
+      if (_selectedStage != null && record.growthStage != _selectedStage) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      return record.speciesName.toLowerCase().contains(query) ||
+          record.location.toLowerCase().contains(query) ||
+          record.notes.toLowerCase().contains(query) ||
+          record.growthStage.label.toLowerCase().contains(query);
+    }).toList();
+
+    filtered.sort((a, b) {
+      if (_sortByNewest) {
+        return b.plantedDate.compareTo(a.plantedDate);
+      }
+      return b.quantity.compareTo(a.quantity);
+    });
+
+    return filtered;
+  }
 
   void _openForm(BuildContext context, {PlantationRecord? existing}) {
     showModalBottomSheet<void>(
@@ -26,9 +75,9 @@ class PlantationRecordsScreen extends StatelessWidget {
         existing: existing,
         onSave: (record) {
           if (existing == null) {
-            recordsController.addRecord(record);
+            widget.recordsController.addRecord(record);
           } else {
-            recordsController.updateRecord(record);
+            widget.recordsController.updateRecord(record);
           }
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -47,21 +96,84 @@ class PlantationRecordsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmDelete(
+    BuildContext context,
+    PlantationRecord record,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete record?'),
+        content: Text(
+          'Remove ${record.speciesName} (${record.quantity}) logged at ${record.location}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    await widget.recordsController.deleteRecord(record.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted ${record.speciesName} record'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => widget.recordsController.addRecord(record),
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return ListenableBuilder(
-      listenable: recordsController,
+      listenable: widget.recordsController,
       builder: (context, _) {
-        final records = recordsController.records;
+        final allRecords = widget.recordsController.records;
+        final filtered = _filterRecords(allRecords);
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Plantation Records')),
+          appBar: AppBar(
+            title: const Text('Planting History'),
+            actions: [
+              IconButton(
+                tooltip: _sortByNewest
+                    ? 'Sorted by newest'
+                    : 'Sorted by highest quantity',
+                onPressed: () {
+                  setState(() => _sortByNewest = !_sortByNewest);
+                },
+                icon: Icon(
+                  _sortByNewest
+                      ? Icons.schedule_rounded
+                      : Icons.bar_chart_rounded,
+                ),
+              ),
+            ],
+          ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openForm(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('Log Plantation'),
           ),
-          body: records.isEmpty
+          body: allRecords.isEmpty
               ? EmptyState(
                   icon: Icons.edit_note_rounded,
                   title: 'No plantation records yet',
@@ -83,7 +195,7 @@ class PlantationRecordsScreen extends StatelessWidget {
                         Expanded(
                           child: StatTile(
                             label: 'Records Logged',
-                            value: '${recordsController.recordCount}',
+                            value: '${widget.recordsController.recordCount}',
                             icon: Icons.assignment_outlined,
                           ),
                         ),
@@ -91,34 +203,95 @@ class PlantationRecordsScreen extends StatelessWidget {
                         Expanded(
                           child: StatTile(
                             label: 'Trees Logged',
-                            value: '${recordsController.totalTreesLogged}',
+                            value:
+                                '${widget.recordsController.totalTreesLogged}',
                             icon: Icons.park_outlined,
                             accentColor: AppTheme.leafGreen,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppTheme.sectionSpacing),
-                    for (final record in records) ...[
-                      _RecordCard(
-                        record: record,
-                        onEdit: () => _openForm(context, existing: record),
-                        onDelete: () {
-                          recordsController.deleteRecord(record.id);
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Deleted ${record.speciesName} record',
-                                ),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                        },
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search species, site, or notes...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _query.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              )
+                            : null,
                       ),
-                      const SizedBox(height: 12),
-                    ],
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: const Text('All'),
+                              selected: _selectedStage == null,
+                              onSelected: (_) {
+                                setState(() => _selectedStage = null);
+                              },
+                            ),
+                          ),
+                          for (final stage in GrowthStage.values)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                avatar: Icon(stage.icon, size: 16),
+                                label: Text(stage.label),
+                                selected: _selectedStage == stage,
+                                onSelected: (selected) {
+                                  setState(() {
+                                    _selectedStage = selected ? stage : null;
+                                  });
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${filtered.length} of ${allRecords.length} records',
+                      style: textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    if (filtered.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 24),
+                        child: EmptyState(
+                          icon: Icons.search_off_rounded,
+                          title: 'No matching records',
+                          message:
+                              'Try another search term or clear your active stage filter.',
+                          actionLabel: 'Reset filters',
+                          onAction: _resetFilters,
+                        ),
+                      )
+                    else
+                      for (final record in filtered) ...[
+                        _RecordCard(
+                          record: record,
+                          onEdit: () => _openForm(context, existing: record),
+                          onDelete: () => _confirmDelete(context, record),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                   ],
                 ),
         );
@@ -182,15 +355,19 @@ class _RecordCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                PopupMenuButton<String>(
-                  onSelected: (action) {
-                    if (action == 'edit') onEdit();
-                    if (action == 'delete') onDelete();
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
-                  ],
+                IconButton(
+                  tooltip: 'Edit record',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                ),
+                IconButton(
+                  tooltip: 'Delete record',
+                  onPressed: onDelete,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 20,
+                    color: colorScheme.error,
+                  ),
                 ),
               ],
             ),
@@ -358,7 +535,6 @@ class _PlantationFormSheetState extends State<_PlantationFormSheet> {
                   style: textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
-                // Quick species suggestions from catalogue
                 SizedBox(
                   height: 36,
                   child: ListView(
