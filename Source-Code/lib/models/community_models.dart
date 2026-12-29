@@ -20,7 +20,16 @@ class PlantingStats {
       goalTrees <= 0 ? 0 : (treesPlanted / goalTrees).clamp(0.0, 1.0);
 }
 
-/// A scheduled community planting drive or workshop.
+enum EventStatus {
+  upcoming('Upcoming'),
+  ongoing('Ongoing'),
+  completed('Completed');
+
+  const EventStatus(this.label);
+  final String label;
+}
+
+/// A scheduled, ongoing, or completed community planting drive or workshop.
 class PlantingEvent {
   const PlantingEvent({
     required this.id,
@@ -29,6 +38,8 @@ class PlantingEvent {
     required this.dateLabel,
     required this.volunteersCount,
     required this.targetSaplings,
+    this.status = EventStatus.upcoming,
+    this.description = '',
     this.isJoined = false,
   });
 
@@ -38,11 +49,14 @@ class PlantingEvent {
   final String dateLabel;
   final int volunteersCount;
   final int targetSaplings;
+  final EventStatus status;
+  final String description;
   final bool isJoined;
 
   PlantingEvent copyWith({
     bool? isJoined,
     int? volunteersCount,
+    EventStatus? status,
   }) {
     return PlantingEvent(
       id: id,
@@ -51,6 +65,8 @@ class PlantingEvent {
       dateLabel: dateLabel,
       volunteersCount: volunteersCount ?? this.volunteersCount,
       targetSaplings: targetSaplings,
+      status: status ?? this.status,
+      description: description,
       isJoined: isJoined ?? this.isJoined,
     );
   }
