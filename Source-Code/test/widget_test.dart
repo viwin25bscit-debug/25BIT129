@@ -6,7 +6,7 @@ import 'package:trevia/state/settings_controller.dart';
 import 'package:trevia/state/trip_controller.dart';
 
 void main() {
-  testWidgets('Trevia app shell renders all bottom navigation tabs', (
+  testWidgets('Onboarding explains TREVIA and opens app shell on Skip', (
     WidgetTester tester,
   ) async {
     final storage = InMemoryStorageService();
@@ -20,8 +20,15 @@ void main() {
       TreviaApp(
         tripController: tripController,
         settingsController: settingsController,
+        showSplash: false,
       ),
     );
+
+    expect(find.text('Plan every trip offline'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Trips'), findsOneWidget);

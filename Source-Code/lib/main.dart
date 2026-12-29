@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/storage_service.dart';
 import 'state/settings_controller.dart';
 import 'state/trip_controller.dart';
@@ -31,10 +33,12 @@ class TreviaApp extends StatelessWidget {
     super.key,
     required this.tripController,
     required this.settingsController,
+    this.showSplash = true,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context) {
@@ -42,17 +46,61 @@ class TreviaApp extends StatelessWidget {
       listenable: settingsController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Trevia',
+          title: 'TREVIA',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: settingsController.themeMode,
-          home: AppShell(
+          home: _AppEntryGate(
             tripController: tripController,
             settingsController: settingsController,
+            showSplash: showSplash,
           ),
         );
       },
+    );
+  }
+}
+
+class _AppEntryGate extends StatefulWidget {
+  const _AppEntryGate({
+    required this.tripController,
+    required this.settingsController,
+    required this.showSplash,
+  });
+
+  final TripController tripController;
+  final SettingsController settingsController;
+  final bool showSplash;
+
+  @override
+  State<_AppEntryGate> createState() => _AppEntryGateState();
+}
+
+class _AppEntryGateState extends State<_AppEntryGate> {
+  late bool _showingSplash = widget.showSplash;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_showingSplash) {
+      return SplashScreen(
+        onFinished: () {
+          setState(() => _showingSplash = false);
+        },
+      );
+    }
+
+    if (!widget.settingsController.hasCompletedOnboarding) {
+      return OnboardingScreen(
+        onComplete: () {
+          widget.settingsController.completeOnboarding();
+        },
+      );
+    }
+
+    return AppShell(
+      tripController: widget.tripController,
+      settingsController: widget.settingsController,
     );
   }
 }

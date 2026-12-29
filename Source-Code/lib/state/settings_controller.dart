@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/app_settings.dart';
 import '../services/storage_service.dart';
 
-/// Manages persisted theme mode and currency preferences.
+/// Manages persisted theme mode, currency, and onboarding preferences.
 class SettingsController extends ChangeNotifier {
   SettingsController(this._storage);
 
@@ -17,6 +17,7 @@ class SettingsController extends ChangeNotifier {
   AppSettings get settings => _settings;
   ThemeMode get themeMode => _settings.themeMode;
   String get currencySymbol => _settings.currencySymbol;
+  bool get hasCompletedOnboarding => _settings.hasCompletedOnboarding;
 
   Future<void> load() async {
     final raw = await _storage.readString(storageKey);
@@ -35,6 +36,19 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setCurrencySymbol(String symbol) async {
     _settings = _settings.copyWith(currencySymbol: symbol);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_settings.hasCompletedOnboarding) return;
+    _settings = _settings.copyWith(hasCompletedOnboarding: true);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> resetOnboarding() async {
+    _settings = _settings.copyWith(hasCompletedOnboarding: false);
     await _persist();
     notifyListeners();
   }

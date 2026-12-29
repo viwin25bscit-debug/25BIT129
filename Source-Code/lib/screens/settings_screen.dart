@@ -100,6 +100,16 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: Text(settingsController.currencySymbol),
                     ),
                     const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.auto_stories_outlined),
+                      title: const Text('View Onboarding'),
+                      subtitle: const Text('Replay the TREVIA introduction'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        settingsController.resetOnboarding();
+                      },
+                    ),
+                    const Divider(height: 1),
                     const ListTile(
                       leading: Icon(Icons.eco_outlined),
                       title: Text('TREVIA'),
