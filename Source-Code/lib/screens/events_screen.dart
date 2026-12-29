@@ -23,6 +23,7 @@ class EventsScreen extends StatefulWidget {
 class _EventsScreenState extends State<EventsScreen> {
   final TextEditingController _searchController = TextEditingController();
   EventStatus? _selectedStatus;
+  bool _registeredOnly = false;
   String _query = '';
 
   @override
@@ -36,12 +37,16 @@ class _EventsScreenState extends State<EventsScreen> {
     setState(() {
       _query = '';
       _selectedStatus = null;
+      _registeredOnly = false;
     });
   }
 
   List<PlantingEvent> _filteredEvents(List<PlantingEvent> events) {
     final query = _query.trim().toLowerCase();
     return events.where((event) {
+      if (_registeredOnly && !widget.eventsController.isRegistered(event.id)) {
+        return false;
+      }
       if (_selectedStatus != null && event.status != _selectedStatus) {
         return false;
       }
@@ -50,6 +55,66 @@ class _EventsScreenState extends State<EventsScreen> {
           event.location.toLowerCase().contains(query) ||
           event.description.toLowerCase().contains(query);
     }).toList();
+  }
+
+  Future<void> _handleRegister(
+    BuildContext context,
+    PlantingEvent event,
+  ) async {
+    final success = await widget.eventsController.registerForEvent(event.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            success
+                ? 'Registered for "${event.title}"'
+                : 'Already registered for "${event.title}"',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _handleWithdraw(
+    BuildContext context,
+    PlantingEvent event,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Withdraw registration?'),
+        content: Text('Cancel your spot in "${event.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep Spot'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Withdraw'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final success = await widget.eventsController.withdrawFromEvent(event.id);
+    if (!context.mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Withdrew from "${event.title}"'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
   }
 
   void _openEventForm(BuildContext context, {PlantingEvent? existing}) {
@@ -208,9 +273,29 @@ class _EventsScreenState extends State<EventsScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: FilterChip(
                         label: Text('All (${allEvents.length})'),
-                        selected: _selectedStatus == null,
-                        onSelected: (_) =>
-                            setState(() => _selectedStatus = null),
+                        selected: _selectedStatus == null && !_registeredOnly,
+                        onSelected: (_) => setState(() {
+                          _selectedStatus = null;
+                          _registeredOnly = false;
+                        }),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        avatar: Icon(
+                          _registeredOnly
+                              ? Icons.how_to_reg_rounded
+                              : Icons.person_outline_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          'Registered (${widget.eventsController.registeredCount})',
+                        ),
+                        selected: _registeredOnly,
+                        onSelected: (selected) {
+                          setState(() => _registeredOnly = selected);
+                        },
                       ),
                     ),
                     for (final status in EventStatus.values)
@@ -262,8 +347,10 @@ class _EventsScreenState extends State<EventsScreen> {
                 for (final event in filtered) ...[
                   _EventCard(
                     event: event,
-                    onToggleJoin: () =>
-                        widget.eventsController.toggleJoin(event.id),
+                    isRegistered:
+                        widget.eventsController.isRegistered(event.id),
+                    onRegister: () => _handleRegister(context, event),
+                    onWithdraw: () => _handleWithdraw(context, event),
                     onEdit: () => _openEventForm(context, existing: event),
                     onDelete: () => _confirmDelete(context, event),
                   ),
@@ -280,13 +367,17 @@ class _EventsScreenState extends State<EventsScreen> {
 class _EventCard extends StatelessWidget {
   const _EventCard({
     required this.event,
-    required this.onToggleJoin,
+    required this.isRegistered,
+    required this.onRegister,
+    required this.onWithdraw,
     required this.onEdit,
     required this.onDelete,
   });
 
   final PlantingEvent event;
-  final VoidCallback onToggleJoin;
+  final bool isRegistered;
+  final VoidCallback onRegister;
+  final VoidCallback onWithdraw;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -420,15 +511,17 @@ class _EventCard extends StatelessWidget {
                       color: colorScheme.onSurfaceVariant,
                     ),
                   )
-                else if (event.isJoined)
-                  OutlinedButton(
-                    onPressed: onToggleJoin,
-                    child: const Text('Joined'),
+                else if (isRegistered)
+                  OutlinedButton.icon(
+                    onPressed: onWithdraw,
+                    icon: const Icon(Icons.check_circle_outline, size: 16),
+                    label: const Text('Withdraw'),
                   )
                 else
-                  FilledButton(
-                    onPressed: onToggleJoin,
-                    child: const Text('Join Drive'),
+                  FilledButton.icon(
+                    onPressed: onRegister,
+                    icon: const Icon(Icons.how_to_reg_outlined, size: 16),
+                    label: const Text('Register'),
                   ),
               ],
             ),
