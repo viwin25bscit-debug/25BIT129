@@ -1,0 +1,45 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../models/app_settings.dart';
+import '../services/storage_service.dart';
+
+/// Manages persisted theme mode and currency preferences.
+class SettingsController extends ChangeNotifier {
+  SettingsController(this._storage);
+
+  static const String storageKey = 'trevia_settings_v1';
+
+  final StorageService _storage;
+  AppSettings _settings = const AppSettings();
+
+  AppSettings get settings => _settings;
+  ThemeMode get themeMode => _settings.themeMode;
+  String get currencySymbol => _settings.currencySymbol;
+
+  Future<void> load() async {
+    final raw = await _storage.readString(storageKey);
+    if (raw != null && raw.isNotEmpty) {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      _settings = AppSettings.fromJson(decoded);
+      notifyListeners();
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _settings = _settings.copyWith(themeMode: mode);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setCurrencySymbol(String symbol) async {
+    _settings = _settings.copyWith(currencySymbol: symbol);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    await _storage.writeString(storageKey, jsonEncode(_settings.toJson()));
+  }
+}

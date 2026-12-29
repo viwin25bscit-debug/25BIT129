@@ -1,30 +1,31 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:trevia/main.dart';
+import 'package:trevia/services/storage_service.dart';
+import 'package:trevia/state/settings_controller.dart';
+import 'package:trevia/state/trip_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Trevia app shell renders all bottom navigation tabs', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryStorageService();
+    final settingsController = SettingsController(storage);
+    final tripController = TripController(storage);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await settingsController.load();
+    await tripController.load();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(
+      TreviaApp(
+        tripController: tripController,
+        settingsController: settingsController,
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Trips'), findsOneWidget);
+    expect(find.text('Budget'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 }
