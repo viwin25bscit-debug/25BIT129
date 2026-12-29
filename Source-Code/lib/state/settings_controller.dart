@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/app_settings.dart';
 import '../services/storage_service.dart';
 
-/// Manages persisted theme mode, currency, onboarding, and editable profile details.
+/// Manages persisted theme, notifications, language, privacy, onboarding, and profile preferences.
 class SettingsController extends ChangeNotifier {
   SettingsController(this._storage);
 
@@ -22,6 +22,11 @@ class SettingsController extends ChangeNotifier {
   String get profileChapter => _settings.profileChapter;
   String get profileRole => _settings.profileRole;
   String get profileBio => _settings.profileBio;
+  bool get notificationsEnabled => _settings.notificationsEnabled;
+  bool get eventRemindersEnabled => _settings.eventRemindersEnabled;
+  bool get growthRemindersEnabled => _settings.growthRemindersEnabled;
+  String get language => _settings.language;
+  bool get shareAnonymousStats => _settings.shareAnonymousStats;
 
   String get profileInitials {
     final parts = _settings.profileName
@@ -31,7 +36,9 @@ class SettingsController extends ChangeNotifier {
         .toList();
     if (parts.isEmpty) return 'TP';
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
@@ -53,6 +60,36 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setCurrencySymbol(String symbol) async {
     _settings = _settings.copyWith(currencySymbol: symbol);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _settings = _settings.copyWith(notificationsEnabled: enabled);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setEventRemindersEnabled(bool enabled) async {
+    _settings = _settings.copyWith(eventRemindersEnabled: enabled);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setGrowthRemindersEnabled(bool enabled) async {
+    _settings = _settings.copyWith(growthRemindersEnabled: enabled);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setLanguage(String language) async {
+    _settings = _settings.copyWith(language: language);
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> setShareAnonymousStats(bool enabled) async {
+    _settings = _settings.copyWith(shareAnonymousStats: enabled);
     await _persist();
     notifyListeners();
   }

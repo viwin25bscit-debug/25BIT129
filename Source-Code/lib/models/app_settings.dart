@@ -10,6 +10,11 @@ class AppSettings {
     this.profileRole = 'Eco Volunteer',
     this.profileBio =
         'Helping grow greener neighborhoods one sapling at a time.',
+    this.notificationsEnabled = true,
+    this.eventRemindersEnabled = true,
+    this.growthRemindersEnabled = true,
+    this.language = 'English',
+    this.shareAnonymousStats = false,
   });
 
   final ThemeMode themeMode;
@@ -19,6 +24,11 @@ class AppSettings {
   final String profileChapter;
   final String profileRole;
   final String profileBio;
+  final bool notificationsEnabled;
+  final bool eventRemindersEnabled;
+  final bool growthRemindersEnabled;
+  final String language;
+  final bool shareAnonymousStats;
 
   AppSettings copyWith({
     ThemeMode? themeMode,
@@ -28,6 +38,11 @@ class AppSettings {
     String? profileChapter,
     String? profileRole,
     String? profileBio,
+    bool? notificationsEnabled,
+    bool? eventRemindersEnabled,
+    bool? growthRemindersEnabled,
+    String? language,
+    bool? shareAnonymousStats,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -38,6 +53,13 @@ class AppSettings {
       profileChapter: profileChapter ?? this.profileChapter,
       profileRole: profileRole ?? this.profileRole,
       profileBio: profileBio ?? this.profileBio,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      eventRemindersEnabled:
+          eventRemindersEnabled ?? this.eventRemindersEnabled,
+      growthRemindersEnabled:
+          growthRemindersEnabled ?? this.growthRemindersEnabled,
+      language: language ?? this.language,
+      shareAnonymousStats: shareAnonymousStats ?? this.shareAnonymousStats,
     );
   }
 
@@ -49,6 +71,11 @@ class AppSettings {
         'profileChapter': profileChapter,
         'profileRole': profileRole,
         'profileBio': profileBio,
+        'notificationsEnabled': notificationsEnabled,
+        'eventRemindersEnabled': eventRemindersEnabled,
+        'growthRemindersEnabled': growthRemindersEnabled,
+        'language': language,
+        'shareAnonymousStats': shareAnonymousStats,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -67,6 +94,11 @@ class AppSettings {
       profileRole: json['profileRole'] as String? ?? 'Eco Volunteer',
       profileBio: json['profileBio'] as String? ??
           'Helping grow greener neighborhoods one sapling at a time.',
+      notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
+      eventRemindersEnabled: json['eventRemindersEnabled'] as bool? ?? true,
+      growthRemindersEnabled: json['growthRemindersEnabled'] as bool? ?? true,
+      language: json['language'] as String? ?? 'English',
+      shareAnonymousStats: json['shareAnonymousStats'] as bool? ?? false,
     );
   }
 }

@@ -11,6 +11,7 @@ import '../widgets/stat_tile.dart';
 import 'favourites_planting_screen.dart';
 import 'growth_tracking_screen.dart';
 import 'plantation_records_screen.dart';
+import 'settings_screen.dart';
 import 'statistics_screen.dart';
 
 /// Editable member profile with live planting totals, event participation, and achievements.
@@ -105,6 +106,19 @@ class ProfileScreen extends StatelessWidget {
             tooltip: 'Edit profile',
             onPressed: () => _openEditProfile(context),
             icon: const Icon(Icons.edit_outlined),
+          ),
+          IconButton(
+            tooltip: 'Settings & About',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(
+                    settingsController: settingsController,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.settings_outlined),
           ),
         ],
       ),
