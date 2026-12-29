@@ -26,6 +26,8 @@ class TreeSpecies {
     required this.growthRate,
     required this.plantedCount,
     required this.colorIndex,
+    this.benefits = const [],
+    this.plantingSteps = const [],
   });
 
   final String id;
@@ -39,4 +41,6 @@ class TreeSpecies {
   final String growthRate;
   final int plantedCount;
   final int colorIndex;
+  final List<String> benefits;
+  final List<String> plantingSteps;
 }

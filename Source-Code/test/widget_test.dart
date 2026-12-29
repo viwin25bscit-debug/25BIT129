@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:trevia/main.dart';
 import 'package:trevia/services/storage_service.dart';
+import 'package:trevia/state/favourites_controller.dart';
 import 'package:trevia/state/settings_controller.dart';
 import 'package:trevia/state/trip_controller.dart';
 
@@ -13,14 +14,19 @@ void main() {
     final storage = InMemoryStorageService();
     final settingsController = SettingsController(storage);
     final tripController = TripController(storage);
+    final favouritesController = FavouritesController(storage);
 
-    await settingsController.load();
-    await tripController.load();
+    await Future.wait([
+      settingsController.load(),
+      tripController.load(),
+      favouritesController.load(),
+    ]);
 
     await tester.pumpWidget(
       TreviaApp(
         tripController: tripController,
         settingsController: settingsController,
+        favouritesController: favouritesController,
         showSplash: false,
       ),
     );

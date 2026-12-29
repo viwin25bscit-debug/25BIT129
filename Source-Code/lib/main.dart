@@ -4,6 +4,7 @@ import 'core/theme/app_theme.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/storage_service.dart';
+import 'state/favourites_controller.dart';
 import 'state/settings_controller.dart';
 import 'state/trip_controller.dart';
 import 'widgets/app_shell.dart';
@@ -14,16 +15,19 @@ Future<void> main() async {
   final storage = await SharedPreferencesStorageService.create();
   final settingsController = SettingsController(storage);
   final tripController = TripController(storage);
+  final favouritesController = FavouritesController(storage);
 
   await Future.wait([
     settingsController.load(),
     tripController.load(),
+    favouritesController.load(),
   ]);
 
   runApp(
     TreviaApp(
       tripController: tripController,
       settingsController: settingsController,
+      favouritesController: favouritesController,
     ),
   );
 }
@@ -33,11 +37,13 @@ class TreviaApp extends StatelessWidget {
     super.key,
     required this.tripController,
     required this.settingsController,
+    required this.favouritesController,
     this.showSplash = true,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
+  final FavouritesController favouritesController;
   final bool showSplash;
 
   @override
@@ -54,6 +60,7 @@ class TreviaApp extends StatelessWidget {
           home: _AppEntryGate(
             tripController: tripController,
             settingsController: settingsController,
+            favouritesController: favouritesController,
             showSplash: showSplash,
           ),
         );
@@ -66,11 +73,13 @@ class _AppEntryGate extends StatefulWidget {
   const _AppEntryGate({
     required this.tripController,
     required this.settingsController,
+    required this.favouritesController,
     required this.showSplash,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
+  final FavouritesController favouritesController;
   final bool showSplash;
 
   @override
@@ -101,6 +110,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
     return AppShell(
       tripController: widget.tripController,
       settingsController: widget.settingsController,
+      favouritesController: widget.favouritesController,
     );
   }
 }

@@ -18,6 +18,19 @@ class TreeCatalogueData {
       growthRate: 'Fast',
       plantedCount: 420,
       colorIndex: 0,
+      benefits: [
+        'Naturally filters airborne dust and urban pollutants',
+        'Leaves and oil support eco-friendly organic pest control',
+        'Provides dense year-round shade with minimal watering',
+        'Improves soil structure and prevents erosion',
+      ],
+      plantingSteps: [
+        'Choose a sunny spot with well-drained soil at least 6 m from buildings.',
+        'Dig a pit 60 cm wide and 60 cm deep; mix compost into the excavated soil.',
+        'Place the sapling upright so the root collar sits level with the ground.',
+        'Backfill gently, press down to remove air pockets, and water deeply.',
+        'Apply a 5 cm ring of organic mulch and water twice weekly for the first month.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-banyan',
@@ -32,6 +45,19 @@ class TreeCatalogueData {
       growthRate: 'Medium',
       plantedCount: 148,
       colorIndex: 5,
+      benefits: [
+        'Creates vast microclimate cooling across parks and courtyards',
+        'Supports nesting birds, pollinators, and beneficial insects',
+        'Aerial roots stabilize soil across wide planting zones',
+        'Long lifespan delivers multi-generational carbon storage',
+      ],
+      plantingSteps: [
+        'Select a spacious open area (minimum 12 m clearance in all directions).',
+        'Excavate a 75 cm cube pit and enrich with aged compost and sand.',
+        'Set the young sapling centered in the pit without disturbing roots.',
+        'Fill soil evenly, create a shallow watering basin, and stake if windy.',
+        'Water thoroughly after planting and keep moist during the first dry season.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-peepal',
@@ -46,6 +72,19 @@ class TreeCatalogueData {
       growthRate: 'Medium',
       plantedCount: 265,
       colorIndex: 2,
+      benefits: [
+        'Releases high levels of oxygen and refreshes ambient air',
+        'Heart-shaped canopy reduces ambient street temperatures',
+        'Resilient native species needing minimal chemical care',
+        'Provides fruit and shelter for native bird species',
+      ],
+      plantingSteps: [
+        'Pick an open site away from overhead wires and underground pipes.',
+        'Dig a 60 cm deep pit and blend topsoil with compost.',
+        'Position the sapling straight and backfill around the root ball.',
+        'Water generously to settle the soil and add protective fencing if needed.',
+        'Water weekly during hot months until roots are firmly established.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-gulmohar',
@@ -60,6 +99,19 @@ class TreeCatalogueData {
       growthRate: 'Fast',
       plantedCount: 195,
       colorIndex: 3,
+      benefits: [
+        'Bright seasonal blooms attract bees and nectar-feeding birds',
+        'Umbrella-shaped canopy offers filtered shade along walkways',
+        'Fast establishment brings quick visual greenery to new sites',
+        'Tolerates warm urban temperatures and periodic drought',
+      ],
+      plantingSteps: [
+        'Choose a full-sun location with loamy or sandy well-draining soil.',
+        'Prepare a 50 cm wide pit enriched with light organic compost.',
+        'Plant the sapling at its nursery depth and firm the surrounding soil.',
+        'Water immediately and add a bamboo stake for early wind protection.',
+        'Prune lower side shoots gently after the first year to shape the canopy.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-mango',
@@ -74,6 +126,19 @@ class TreeCatalogueData {
       growthRate: 'Medium',
       plantedCount: 112,
       colorIndex: 1,
+      benefits: [
+        'Produces nutritious seasonal fruit for community sharing',
+        'Deep taproot anchors soil and withstands strong winds',
+        'Lush evergreen foliage traps dust and provides cooling shade',
+        'Long-lived tree with substantial lifetime carbon capture',
+      ],
+      plantingSteps: [
+        'Choose a bright, frost-free spot with deep, well-drained soil.',
+        'Dig a 60–75 cm pit and mix in well-rotted compost.',
+        'Remove the nursery bag carefully to keep the root ball intact.',
+        'Plant level with the surrounding ground and water deeply.',
+        'Mulch around the base (keeping mulch off the trunk) and water weekly.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-amla',
@@ -88,6 +153,19 @@ class TreeCatalogueData {
       growthRate: 'Slow',
       plantedCount: 84,
       colorIndex: 4,
+      benefits: [
+        'Yields vitamin-C rich fruit prized in traditional wellness',
+        'Thrives in low-fertility and semi-arid soil conditions',
+        'Requires very little supplemental water once established',
+        'Compact canopy fits easily into school and home gardens',
+      ],
+      plantingSteps: [
+        'Select a sunny plot with loose, well-drained soil.',
+        'Dig a 50 cm pit and blend excavated earth with organic manure.',
+        'Set the sapling centered and keep the graft union above soil level.',
+        'Press soil lightly, water well, and mulch around the base.',
+        'Irrigate lightly every 7–10 days during dry periods.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-bamboo',
@@ -102,6 +180,19 @@ class TreeCatalogueData {
       growthRate: 'Fast',
       plantedCount: 220,
       colorIndex: 2,
+      benefits: [
+        'Captures carbon rapidly due to exceptionally fast growth',
+        'Dense root network prevents riverbank and slope erosion',
+        'Provides natural windbreak and acoustic screening',
+        'Renewable stalks can be harvested sustainably for garden stakes',
+      ],
+      plantingSteps: [
+        'Pick a moist, sunny-to-partially-shaded border with rich soil.',
+        'Dig a wide 60 cm trench or pit and mix in composted leaf litter.',
+        'Position the rhizome clump upright with buds pointing upward.',
+        'Backfill gently, water generously, and apply thick organic mulch.',
+        'Keep soil consistently moist through the first growing season.',
+      ],
     ),
     TreeSpecies(
       id: 'tree-amaltas',
@@ -116,6 +207,19 @@ class TreeCatalogueData {
       growthRate: 'Medium',
       plantedCount: 76,
       colorIndex: 1,
+      benefits: [
+        'Cascading yellow blossoms sustain local bee populations',
+        'Low water footprint suits urban avenue plantations',
+        'Handles heat stress and alkaline soils gracefully',
+        'Adds striking seasonal beauty to community green spaces',
+      ],
+      plantingSteps: [
+        'Choose an unobstructed sunny site with well-draining soil.',
+        'Dig a 50 cm wide pit and enrich with balanced compost.',
+        'Place the sapling upright and refill without burying the stem.',
+        'Water thoroughly right after planting and add light mulch.',
+        'Water weekly for the first two months, then reduce as roots settle.',
+      ],
     ),
   ];
 }

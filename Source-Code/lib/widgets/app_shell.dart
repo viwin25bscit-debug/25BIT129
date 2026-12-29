@@ -5,6 +5,7 @@ import '../screens/events_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/trees_screen.dart';
+import '../state/favourites_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/trip_controller.dart';
 
@@ -14,10 +15,12 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.tripController,
     required this.settingsController,
+    required this.favouritesController,
   });
 
   final TripController tripController;
   final SettingsController settingsController;
+  final FavouritesController favouritesController;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -34,7 +37,9 @@ class _AppShellState extends State<AppShell> {
         settingsController: widget.settingsController,
         onNavigateToTrips: () => setState(() => _selectedIndex = 2),
       ),
-      const TreesScreen(),
+      TreesScreen(
+        favouritesController: widget.favouritesController,
+      ),
       const EventsScreen(),
       const CommunityScreen(),
       ProfileScreen(
