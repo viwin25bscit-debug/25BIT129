@@ -101,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Your offline-first travel companion',
+                      'Your offline-first tree-planting companion',
                       style: textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withAlpha(220),
                         letterSpacing: 0.3,
